@@ -9,6 +9,7 @@ export interface StoreItem {
   success: number
   name?: string
   is_free?: boolean
+  content_descriptorids?: number[]
   tags?: StoreTag[]
   reviews?: {
     summary_filtered?: {

@@ -3,6 +3,7 @@ import { Link, useLoaderData, useLocation } from 'react-router'
 import type { ReactElement } from 'react'
 import { ChevronLeftIcon, ChevronRightIcon } from '@radix-ui/react-icons'
 
+import { isAdultTag } from '~/ads/adult-content'
 import { AdUnit } from '~/components/ad-unit'
 import { Page } from '~/components/page'
 import { buttonVariants } from '~/components/ui/button-variants'
@@ -69,6 +70,11 @@ export const headers: HeadersFunction = ({ loaderHeaders }) => ({
 
 export const loader: LoaderFunction = async ({ params, request }) => {
   const tag = await getTagBySlug(params.slug ?? '')
+
+  // Gone rather than not found, so search engines drop the page for good.
+  if (tag && isAdultTag(tag.tagId)) {
+    throw new Response(null, { status: 410, statusText: 'Tag Not Found.' })
+  }
 
   if (!tag || !tag.stats) {
     throw new Response(null, { status: 404, statusText: 'Tag Not Found.' })

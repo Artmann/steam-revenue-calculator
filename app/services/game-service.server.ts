@@ -1,9 +1,11 @@
+import { notAdultGame } from '~/ads/adult-content'
 import { getCollection } from '~/db'
 import type { GameDetails } from '~/games';
 
 interface GameRecord {
   details?: GameDetails
   tagIds?: number[]
+  adult?: boolean
 }
 
 let cachedGameCount: number | null = null
@@ -20,6 +22,7 @@ export class GameService {
         projection: {
           _id: 0,
           tagIds: 1,
+          adult: 1,
           'details.id': 1,
           'details.name': 1,
           'details.description': 1,
@@ -51,7 +54,7 @@ export class GameService {
     const limit = pageSize
 
     const games = (await collection
-      .find({})
+      .find(notAdultGame)
       .sort({ grossRevenue: -1 })
       .project({
         _id: 0,

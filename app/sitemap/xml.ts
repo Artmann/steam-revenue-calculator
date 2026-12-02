@@ -4,7 +4,16 @@ import { SITE_URL } from '~/market/constants'
 // render fast enough that crawlers never time out on them.
 export const gamesPerSitemap = 10_000
 
-export const gamesSitemapIndex = { gameId: 1, slug: 1, contentUpdatedAt: 1 }
+export const gamesSitemapIndex = {
+  gameId: 1,
+  slug: 1,
+  contentUpdatedAt: 1,
+  adult: 1
+}
+
+// What the sitemap used before adult games were left out. It stays the
+// fallback until the scraper's next run creates gamesSitemapIndex.
+export const legacyGamesSitemapIndex = { gameId: 1, slug: 1, contentUpdatedAt: 1 }
 
 export const sitemapHeaders: Record<string, string> = {
   'Content-Type': 'application/xml; charset=UTF-8',

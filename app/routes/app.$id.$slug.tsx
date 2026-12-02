@@ -3,6 +3,7 @@ import { Link, useLoaderData } from 'react-router'
 import type { ReactElement } from 'react'
 import slugify from 'slugify'
 
+import { isAdultGame } from '~/ads/adult-content'
 import { AdUnit } from '~/components/ad-unit'
 import { Page } from '~/components/page'
 import type { GamePageDetails } from '~/games'
@@ -42,6 +43,14 @@ export const loader: LoaderFunction = async ({
       status: 404,
       statusText: 'Game Not Found.'
     })
+  }
+
+  // Gone rather than not found, so search engines drop the page for good.
+  if (
+    game.adult ||
+    isAdultGame({ name: game.details.name, tagIds: game.tagIds })
+  ) {
+    throw new Response(null, { status: 410, statusText: 'Game Not Found.' })
   }
 
   const tagIndex = await getTagIndex()

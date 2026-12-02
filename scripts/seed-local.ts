@@ -57,6 +57,7 @@ const games: ScrapedGame[] = names.map(([gameId, name], index) => {
     publishers: [`Publisher ${(index % 3) + 1}`],
     screenshots: [],
     tagIds,
+    adult: false,
     releaseDate,
     releaseYear: releaseDate.getUTCFullYear(),
     reviewCount,

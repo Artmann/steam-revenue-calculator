@@ -26,6 +26,7 @@ export function buildGameUpsert(
     slug: createGameSlug(game.name),
     grossRevenue: game.grossRevenue,
     tagIds: game.tagIds,
+    adult: game.adult,
     releaseDate: game.releaseDate,
     releaseYear: game.releaseYear,
     reviewCount: game.reviewCount,
@@ -52,8 +53,9 @@ export function buildGameUpsert(
 
   // Every game is rescraped daily, so updatedAt always reads "today". Track
   // when the page content last changed, for the sitemap's lastmod.
+  // The adult flag decides whether the page exists, not what it shows.
   const content = Object.entries($set).filter(
-    ([key]) => key !== 'updatedAt' && key !== 'listedAt'
+    ([key]) => key !== 'updatedAt' && key !== 'listedAt' && key !== 'adult'
   )
   const contentHash = createHash('sha1')
     .update(JSON.stringify(content))

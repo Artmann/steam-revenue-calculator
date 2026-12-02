@@ -40,6 +40,13 @@ beforeAll(async () => {
       slug: 'deckbuilder',
       gameCount: 30,
       stats: { ...computeMarketStats([]), gameCount: 30 }
+    },
+    {
+      tagId: 12095,
+      name: 'Sexual Content',
+      slug: 'sexual-content',
+      gameCount: 30,
+      stats: { ...computeMarketStats([]), gameCount: 30 }
     }
   ])
 })
@@ -124,5 +131,13 @@ describe('/tags/:slug pages (real MongoDB)', () => {
         tagLoader(args('/tags/deckbuilder?page=3', { slug: 'deckbuilder' }))
       )
     ).toEqual(404)
+  })
+
+  it('returns 410 for adult tags.', async () => {
+    expect(
+      await status(
+        tagLoader(args('/tags/sexual-content', { slug: 'sexual-content' }))
+      )
+    ).toEqual(410)
   })
 })

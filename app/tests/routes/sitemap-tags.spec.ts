@@ -20,7 +20,10 @@ describe('sitemap-tags loader', () => {
     const response = await loader()
     const xml = await response.text()
 
-    expect(find).toHaveBeenCalledWith({ stats: { $exists: true } })
+    expect(find).toHaveBeenCalledWith({
+      stats: { $exists: true },
+      tagId: { $nin: [12095, 6650, 9130, 40500] }
+    })
     expect(response.headers.get('Content-Type')).toContain('application/xml')
     expect(xml).toContain('<loc>https://steam-revenue-calculator.com/tags</loc>')
     expect(xml).toContain('<loc>https://steam-revenue-calculator.com/about</loc>')

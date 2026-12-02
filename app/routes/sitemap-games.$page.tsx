@@ -4,6 +4,7 @@ import { getCollection } from '~/db'
 import {
   gamesPerSitemap,
   gamesSitemapIndex,
+  legacyGamesSitemapIndex,
   renderUrlSet,
   sitemapHeaders
 } from '~/sitemap/xml'
@@ -24,19 +25,44 @@ export const loader = async ({ params }: LoaderFunctionArgs) => {
 
   const collection = await getCollection('games')
   // Covered by the index, so this never loads the (large) game documents.
-  const games = (await collection
-    .find({})
-    .hint(gamesSitemapIndex)
-    .sort({ gameId: 1 })
-    .skip((page - 1) * gamesPerSitemap)
-    .limit(gamesPerSitemap)
-    .project({ _id: 0, gameId: 1, slug: 1, contentUpdatedAt: 1 })
-    .toArray()) as {
-    gameId: number
-    slug: string
-    // Covered queries return null, not a missing key, for absent fields.
-    contentUpdatedAt: number | null
-  }[]
+  // Filtering on `adult` in the query would load them, so adult games are
+  // dropped here instead, leaving their sitemap a few entries short.
+  const findGames = (
+    index: Record<string, number>,
+    projection: Record<string, number>
+  ) =>
+    collection
+      .find({})
+      .hint(index)
+      .sort({ gameId: 1 })
+      .skip((page - 1) * gamesPerSitemap)
+      .limit(gamesPerSitemap)
+      .project({ _id: 0, gameId: 1, slug: 1, contentUpdatedAt: 1, ...projection })
+      .toArray()
+
+  let documents
+
+  try {
+    documents = await findGames(gamesSitemapIndex, { adult: 1 })
+  } catch (error: any) {
+    if (error?.codeName !== 'BadValue') {
+      throw error
+    }
+
+    // The scraper hasn't created the index yet. List every game rather than
+    // fail.
+    documents = await findGames(legacyGamesSitemapIndex, {})
+  }
+
+  const games = (
+    documents as {
+      gameId: number
+      slug: string
+      // Covered queries return null, not a missing key, for absent fields.
+      contentUpdatedAt: number | null
+      adult?: boolean | null
+    }[]
+  ).filter(({ adult }) => adult !== true)
 
   if (games.length === 0 && page > 1) {
     throw notFound()

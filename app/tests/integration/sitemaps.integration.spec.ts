@@ -8,7 +8,7 @@ import {
 } from '~/db'
 import { loader as gamesSitemapLoader } from '~/routes/sitemap-games.$page'
 import { loader as indexLoader } from '~/routes/sitemap[.]xml'
-import { gamesSitemapIndex } from '~/sitemap/xml'
+import { gamesSitemapIndex, legacyGamesSitemapIndex } from '~/sitemap/xml'
 
 beforeAll(async () => {
   process.env.DB_URL = inject('mongoUri')
@@ -18,7 +18,8 @@ beforeAll(async () => {
   await (await getCollection('games')).insertMany([
     { gameId: 20, slug: 'second', contentUpdatedAt: Date.UTC(2026, 9, 12) },
     { gameId: 10, slug: 'first' },
-    { gameId: 30, slug: 'gone', delistedAt: 1 }
+    { gameId: 30, slug: 'gone', delistedAt: 1 },
+    { gameId: 40, slug: 'adult', adult: true }
   ])
 })
 
@@ -54,6 +55,28 @@ describe('sitemaps (real MongoDB)', () => {
     expect(xml).toContain('/app/30/gone')
   })
 
+  it('leaves adult games out.', async () => {
+    const xml = await (await gamesSitemap('1')).text()
+
+    expect(xml).not.toContain('/app/40/adult')
+  })
+
+  it('lists every game until the index that leaves adult games out exists.', async () => {
+    const games = await getCollection('games')
+
+    await games.createIndex(legacyGamesSitemapIndex)
+    await games.dropIndex('gameId_1_slug_1_contentUpdatedAt_1_adult_1')
+
+    try {
+      const xml = await (await gamesSitemap('1')).text()
+
+      expect(xml).toContain('/app/10/first')
+      expect(xml).toContain('/app/40/adult')
+    } finally {
+      await games.createIndex(gamesSitemapIndex)
+    }
+  })
+
   it('uses the content change time as lastmod, and omits it when unknown.', async () => {
     const xml = await (await gamesSitemap('1')).text()
 
@@ -69,10 +92,10 @@ describe('sitemaps (real MongoDB)', () => {
       .find({})
       .hint(gamesSitemapIndex)
       .sort({ gameId: 1 })
-      .project({ _id: 0, gameId: 1, slug: 1, contentUpdatedAt: 1 })
+      .project({ _id: 0, gameId: 1, slug: 1, contentUpdatedAt: 1, adult: 1 })
       .explain('executionStats')
 
-    expect(explained.executionStats.nReturned).toBe(3)
+    expect(explained.executionStats.nReturned).toBe(4)
     expect(explained.executionStats.totalDocsExamined).toBe(0)
   })
 

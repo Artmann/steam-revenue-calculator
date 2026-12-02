@@ -1,3 +1,4 @@
+import { notAdultGame, notAdultTag } from '~/ads/adult-content'
 import { getCollection } from '~/db'
 import {
   MARKET_GAME_PROJECTION,
@@ -25,7 +26,7 @@ export async function loadMarketGames(
   // This is MongoDB's Collection.find, which returns a cursor, not Array.find.
   // react-doctor-disable-next-line react-doctor/no-array-find-result-member-access-without-guard
   const documents = (await collection
-    .find(query, { maxTimeMS })
+    .find({ ...query, ...notAdultGame }, { maxTimeMS })
     .project(MARKET_GAME_PROJECTION)
     .toArray()) as MarketGameDocument[]
 
@@ -42,7 +43,7 @@ export async function loadTopGames(
   // This is MongoDB's Collection.find, which returns a cursor, not Array.find.
   // react-doctor-disable-next-line react-doctor/no-array-find-result-member-access-without-guard
   const documents = (await collection
-    .find(query)
+    .find({ ...query, ...notAdultGame })
     .sort({ grossRevenue: -1, gameId: 1 })
     .skip((page - 1) * pageSize)
     .limit(pageSize)
@@ -91,7 +92,7 @@ export async function getTagIndex(): Promise<TagIndexEntry[]> {
   const collection = await getCollection('tags')
 
   const documents = (await collection
-    .find({})
+    .find(notAdultTag)
     .project({ _id: 0, tagId: 1, name: 1, slug: 1, 'stats.gameCount': 1 })
     .toArray()) as { tagId: number; name: string; slug: string; stats?: object }[]
 
@@ -131,7 +132,7 @@ export async function listTagSummaries(): Promise<TagSummary[]> {
   const collection = await getCollection('tags')
 
   const documents = (await collection
-    .find({ stats: { $exists: true } })
+    .find({ stats: { $exists: true }, ...notAdultTag })
     .project({
       _id: 0,
       name: 1,

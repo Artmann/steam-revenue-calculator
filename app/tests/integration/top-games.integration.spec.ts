@@ -26,6 +26,14 @@ describe('loadTopGames (real MongoDB)', () => {
         details: { name: `Game ${index + 1}` }
       }))
     )
+    await games.insertOne({
+      gameId: 100,
+      slug: 'adult',
+      grossRevenue: 1_000_000,
+      tagIds: [1],
+      adult: true,
+      details: { name: 'Adult' }
+    })
 
     const query = { tagIds: { $all: [1] } }
 
