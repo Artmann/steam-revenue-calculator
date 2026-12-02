@@ -11,6 +11,7 @@ const game: ScrapedGame = {
   publishers: ['Mega Crit'],
   screenshots: ['https://example.com/a.jpg'],
   tagIds: [1091588, 1666],
+  adult: false,
   releaseDate: new Date('2019-01-23T00:00:00Z'),
   releaseYear: 2019,
   reviewCount: 192403,
@@ -32,6 +33,7 @@ describe('buildGameUpsert', () => {
       slug: 'slay-the-spire',
       grossRevenue: 1000,
       tagIds: [1091588, 1666],
+      adult: false,
       releaseDate: new Date('2019-01-23T00:00:00Z'),
       releaseYear: 2019,
       reviewCount: 192403,
@@ -69,6 +71,15 @@ describe('buildGameUpsert', () => {
     expect(unchanged).not.toHaveProperty('contentUpdatedAt')
     expect(changed.contentHash).not.toBe(contentHash)
     expect(changed.contentUpdatedAt).toBe(2)
+  })
+
+  it('keeps the adult flag out of the content hash.', () => {
+    const plain = buildGameUpsert(game, 1, 'id', 1).updateOne.update.$set
+    const adult = buildGameUpsert({ ...game, adult: true }, 1, 'id', 1)
+      .updateOne.update.$set
+
+    expect(adult.adult).toBe(true)
+    expect(adult.contentHash).toBe(plain.contentHash)
   })
 
   it('initialises esix and legacy detail fields only on insert.', () => {

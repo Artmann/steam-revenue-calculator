@@ -1,3 +1,4 @@
+import { isAdultGame } from '~/ads/adult-content'
 import { calculateRevenue } from '~/revenue'
 import type { StoreItem } from '~/steam/types'
 
@@ -9,6 +10,7 @@ export interface ScrapedGame {
   publishers: string[]
   screenshots: string[]
   tagIds: number[]
+  adult: boolean
   releaseDate?: Date
   releaseYear?: number
   reviewCount: number
@@ -47,6 +49,10 @@ export function mapStoreItem(item: StoreItem): ScrapedGame | undefined {
     ? new Date(releaseSeconds * 1000)
     : undefined
   const reviewCount = item.reviews?.summary_filtered?.review_count ?? 0
+  const tagIds = [...(item.tags ?? [])]
+    .sort((a, b) => b.weight - a.weight)
+    .slice(0, maxTags)
+    .map(({ tagid }) => tagid)
 
   return {
     gameId: item.appid ?? item.id,
@@ -57,10 +63,12 @@ export function mapStoreItem(item: StoreItem): ScrapedGame | undefined {
     screenshots: [...(item.screenshots?.all_ages_screenshots ?? [])]
       .sort((a, b) => a.ordinal - b.ordinal)
       .map(({ filename }) => `${screenshotBaseUrl}${filename}`),
-    tagIds: [...(item.tags ?? [])]
-      .sort((a, b) => b.weight - a.weight)
-      .slice(0, maxTags)
-      .map(({ tagid }) => tagid),
+    tagIds,
+    adult: isAdultGame({
+      name: item.name,
+      tagIds,
+      contentDescriptorIds: item.content_descriptorids
+    }),
     releaseDate,
     releaseYear: releaseDate?.getUTCFullYear(),
     reviewCount,

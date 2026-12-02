@@ -61,6 +61,48 @@ describe('game page loader (real MongoDB)', () => {
     ).rejects.toMatchObject({ status: 404 })
   })
 
+  it('throws a 410 response for adult games.', async () => {
+    const games = await getCollection('games')
+
+    await games.insertMany([
+      // Flagged by the scraper from Steam's content descriptors.
+      { gameId: 20, slug: 'flagged', adult: true, tagIds: [19], details: { id: 20, name: 'Flagged' } },
+      // Scraped before the flag existed, so judged from its tags.
+      { gameId: 21, slug: 'unflagged', tagIds: [12095, 6650, 19], details: { id: 21, name: 'Unflagged' } }
+    ])
+
+    for (const [id, slug] of [['20', 'flagged'], ['21', 'unflagged']]) {
+      await expect(
+        loader({
+          request: new Request(`http://localhost/app/${id}/${slug}`),
+          params: { id, slug },
+          context: {}
+        } as any)
+      ).rejects.toMatchObject({ status: 410 })
+    }
+  })
+
+  it('leaves adult tags off the page.', async () => {
+    const games = await getCollection('games')
+    const tags = await getCollection('tags')
+
+    await tags.insertOne({ tagId: 6650, name: 'Nudity', slug: 'nudity', gameCount: 12, stats: {} })
+    await games.insertOne({
+      gameId: 22,
+      slug: 'open-world-rpg',
+      tagIds: [19, 6650],
+      details: { id: 22, name: 'Open World RPG' }
+    })
+
+    const result = (await loader({
+      request: new Request('http://localhost/app/22/open-world-rpg'),
+      params: { id: '22', slug: 'open-world-rpg' },
+      context: {}
+    } as any)) as any
+
+    expect(result.tags.map(({ slug }: { slug: string }) => slug)).toEqual(['action'])
+  })
+
   it('fills in defaults for legacy games with null fields.', async () => {
     const games = await getCollection('games')
 

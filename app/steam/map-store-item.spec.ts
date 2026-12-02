@@ -50,6 +50,7 @@ describe('mapStoreItem', () => {
         'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1145360/ss_b.jpg'
       ],
       tagIds: [42804, 1646, 492],
+      adult: false,
       releaseDate: new Date(1575997560 * 1000),
       releaseYear: 2019,
       reviewCount: 286667,
@@ -72,6 +73,25 @@ describe('mapStoreItem', () => {
     expect(game?.price).toBe(1999)
     expect(game?.basePrice).toBe(3999)
     expect(game?.grossRevenue).toBe(calculateRevenue(286667, 39.99))
+  })
+
+  it('flags adult games from Steam content descriptors.', () => {
+    expect(mapStoreItem({ ...hades, content_descriptorids: [1, 3, 4, 5] })?.adult).toBe(true)
+    expect(mapStoreItem({ ...hades, content_descriptorids: [1, 2, 5] })?.adult).toBe(false)
+  })
+
+  it('flags adult games from their strongest tags.', () => {
+    const tags = [
+      { tagid: 12095, weight: 900 },
+      { tagid: 6650, weight: 800 },
+      { tagid: 492, weight: 700 }
+    ]
+
+    expect(mapStoreItem({ ...hades, tags })?.adult).toBe(true)
+  })
+
+  it('flags adult games from their name.', () => {
+    expect(mapStoreItem({ ...hades, name: 'My MILF Stepmom' })?.adult).toBe(true)
   })
 
   it('keeps only the 20 heaviest tags.', () => {

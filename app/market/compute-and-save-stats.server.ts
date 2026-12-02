@@ -1,12 +1,19 @@
+import { isAdultTag } from '~/ads/adult-content'
 import { getCollection } from '~/db'
 import { computeAllTagStats } from '~/market/compute-all'
 import { loadMarketGames } from '~/market/market-service.server'
+import { flagAdultGames } from '~/scrape/flag-adult-games'
 import type { StatsSummary } from '~/scrape/run-record'
 
 export async function computeAndSaveStats(): Promise<StatsSummary> {
-  // Only games scraped since tags were introduced carry tagIds.
+  await flagAdultGames()
+
+  // Only games scraped since tags were introduced carry tagIds. Adult games
+  // are left out by loadMarketGames.
   const games = await loadMarketGames({ 'tagIds.0': { $exists: true } })
-  const { baseline, tags } = computeAllTagStats(games)
+  const { baseline, tags: allTags } = computeAllTagStats(games)
+  // Adult tags get no stats, and so no page.
+  const tags = allTags.filter(({ tagId }) => !isAdultTag(tagId))
   const now = new Date()
 
   const marketStats = await getCollection('marketStats')
