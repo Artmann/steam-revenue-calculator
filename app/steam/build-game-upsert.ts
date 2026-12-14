@@ -51,7 +51,7 @@ export function buildGameUpsert(
     entries.filter(([, value]) => value !== undefined)
   )
 
-  // Every game is rescraped daily, so updatedAt always reads "today". Track
+  // Every game is rescraped on each run, so updatedAt only says when it last ran. Track
   // when the page content last changed, for the sitemap's lastmod.
   // The adult flag decides whether the page exists, not what it shows.
   const content = Object.entries($set).filter(
