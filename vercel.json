@@ -25,7 +25,7 @@
   "crons": [
     {
       "path": "/api/workflows/scrape",
-      "schedule": "0 4 * * *"
+      "schedule": "0 4 */3 * *"
     }
   ]
 }

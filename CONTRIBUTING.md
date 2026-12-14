@@ -35,7 +35,7 @@ Copy `.env.template` to `.env.local` and fill in local values only.
 | `DB_DATABASE` | Database name | `steam_revenue` |
 | `DB_POOL_SIZE` | Connection pool size (optional, defaults to 5) | `5` |
 | `SCRAPE_KEY` | Shared secret for starting the scrape workflow by hand (`POST /api/workflows/scrape` with an `x-scrape-key` header) | any long random string |
-| `CRON_SECRET` | Secret Vercel Cron sends as `Authorization: Bearer …` when it starts the daily scrape | any long random string |
+| `CRON_SECRET` | Secret Vercel Cron sends as `Authorization: Bearer …` when it starts the scheduled scrape | any long random string |
 | `STEAM_API_KEY` | Steam Web API key, needed by the scrape workflow | your Steam Web API key |
 
 `/api/workflows/scrape` returns 401 when the matching secret is unset — that's intentional, not a bug.
@@ -91,7 +91,7 @@ Unit tests under `app/revenue/` cover the math — keep them green if you touch 
 
 Steam game data lives in MongoDB.
 
-- The `scrapeGames` workflow (`workflows/scrape-games.ts`) refreshes the whole catalog. Vercel Cron starts it daily at 04:00 UTC through `GET /api/workflows/scrape`, and you can start it by hand with `curl -X POST -H "x-scrape-key: $SCRAPE_KEY" https://<host>/api/workflows/scrape`. It syncs tags, lists every game with `IStoreService/GetAppList`, scrapes them 4,200 per step with `IStoreBrowseService/GetItems` (700 ids per request, sent as protobuf to fit the URL limit), retries failed ids once, flags games Steam no longer lists (`delistedAt`, data kept), and recomputes tag stats. Watch the steps in the Vercel Workflows dashboard; each run's summary is stored in the `scrapeRuns` collection.
+- The `scrapeGames` workflow (`workflows/scrape-games.ts`) refreshes the whole catalog. Vercel Cron starts it at 04:00 UTC every third day (the 1st, 4th, 7th … of each month) through `GET /api/workflows/scrape`, and you can start it by hand with `curl -X POST -H "x-scrape-key: $SCRAPE_KEY" https://<host>/api/workflows/scrape`. It syncs tags, lists every game with `IStoreService/GetAppList`, scrapes them 4,200 per step with `IStoreBrowseService/GetItems` (700 ids per request, sent as protobuf to fit the URL limit), retries failed ids once, flags games Steam no longer lists (`delistedAt`, data kept), and recomputes tag stats. Watch the steps in the Vercel Workflows dashboard; each run's summary is stored in the `scrapeRuns` collection.
 - `pnpm scrape:local [limit]` runs the same steps against your local MongoDB (see the comment at the top of `scripts/scrape-local.ts`).
 
 Indexes on the `games` collection are created lazily by `ensureIndexes()` in [`app/db/index.ts`](app/db/index.ts) on the first request after a cold start.

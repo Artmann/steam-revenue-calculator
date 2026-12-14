@@ -58,7 +58,7 @@ export const meta: MetaFunction = () => {
   ]
 }
 
-// The ranking only changes with the daily scrape, so the CDN can keep it as
+// The ranking only changes with each scrape, so the CDN can keep it as
 // long as the tag and game pages.
 export const headers: HeadersFunction = () => {
   return {

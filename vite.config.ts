@@ -43,10 +43,13 @@ export default defineConfig({
         // Crawlers fetch each of the ~112k game pages about once. The CDN
         // cache is per region and drops rarely read pages, so most of those
         // requests ran the function. ISR keeps one durable copy for all
-        // regions, so a game renders at most once a day per deployment.
+        // regions. Each regeneration that changes the HTML is a billed ISR
+        // write, and the scrape (every three days) nudges most pages' numbers,
+        // so a game renders at most once every 14 days per deployment. ISR
+        // expiration is per route pattern, so every game shares it.
         '/app/**': {
           isr: {
-            expiration: 86400,
+            expiration: 14 * 86400,
             // Ignore junk query strings (utm tags, cache busters). Keep
             // `_routes`, which React Router can add to .data requests.
             allowQuery: ['_routes']
