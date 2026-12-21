@@ -18,9 +18,13 @@ interface LoaderData {
   tags: TagIndexEntry[]
 }
 
+// Vercel treats a cached game page as stale once s-maxage runs out, even when
+// the ISR expiration in vite.config.ts is longer, and renders it again. Keep
+// the two at the same 14 days.
 export const headers: HeadersFunction = () => {
   return {
-    'Cache-Control': 'public, max-age=300, s-maxage=86400, stale-while-revalidate=604800'
+    'Cache-Control':
+      'public, max-age=300, s-maxage=1209600, stale-while-revalidate=604800'
   }
 }
 
