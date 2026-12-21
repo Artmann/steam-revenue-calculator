@@ -8,32 +8,36 @@ export interface RevenueBreakdown {
   vat: number
 }
 
+export interface ReviewMultiplier {
+  // The tier covers games with fewer reviews than this.
+  reviewsBelow: number
+  multiplier: number
+}
+
+// Copies sold per review, by how many reviews a game has. Source:
+// https://newsletter.gamediscover.co/p/steam-sales-estimates-why-game-popularity
+export const reviewMultipliers: readonly ReviewMultiplier[] = [
+  { reviewsBelow: 1_000, multiplier: 20 },
+  { reviewsBelow: 10_000, multiplier: 36 },
+  { reviewsBelow: 50_000, multiplier: 49 },
+  { reviewsBelow: 100_000, multiplier: 59 },
+  { reviewsBelow: Infinity, multiplier: 48 }
+]
+
+export function reviewMultiplier(numberOfReviews: number): number {
+  const tier = reviewMultipliers.find(
+    ({ reviewsBelow }) => numberOfReviews < reviewsBelow
+  )
+
+  return tier?.multiplier ?? 48
+}
+
+export function estimateCopiesSold(numberOfReviews: number): number {
+  return numberOfReviews * reviewMultiplier(numberOfReviews)
+}
+
 export function calculateRevenue(numberOfReviews: number, price: number): number {
-  // Source: https://newsletter.gamediscover.co/p/steam-sales-estimates-why-game-popularity
-  const K = () => {
-    if (numberOfReviews < 999) {
-      return 20
-    }
-
-    if (numberOfReviews < 9999) {
-      return 36
-    }
-
-    if (numberOfReviews < 49999) {
-      return 49
-    }
-
-    if (numberOfReviews < 99999) {
-      return 59
-    }
-
-    return 48
-  }
-
-  const numberOfCopiesSold = numberOfReviews * K()
-  const grossRevenue = numberOfCopiesSold * price
-
-  return grossRevenue
+  return estimateCopiesSold(numberOfReviews) * price
 }
 
 export function revenueBreakdown(grossRevenue: number): RevenueBreakdown {

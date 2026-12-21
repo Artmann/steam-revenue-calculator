@@ -1,6 +1,9 @@
-import { calculateRevenue, revenueBreakdown } from './calculate-revenue'
-
 export {
   calculateRevenue,
-  revenueBreakdown
-}
+  estimateCopiesSold,
+  revenueBreakdown,
+  reviewMultiplier,
+  reviewMultipliers
+} from './calculate-revenue'
+
+export type { ReviewMultiplier, RevenueBreakdown } from './calculate-revenue'

@@ -10,7 +10,9 @@ declare global {
   }
 }
 
-const adClient = 'ca-pub-7586045516328295'
+export const adClient = 'ca-pub-7586045516328295'
+
+export const adScriptUrl = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adClient}`
 
 // How long to wait for the AdSense script to claim a slot before assuming it
 // never will (ad blocker, or a network that can't reach Google).

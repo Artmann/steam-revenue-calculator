@@ -88,12 +88,12 @@ export default function HomePageRoute() {
             and adjust for regional pricing, launch discounts, refunds, VAT,
             and Steam's 30% cut — what remains is what the developer actually
             banks. The method is called{' '}
-            <a
+            <Link
               className="text-accent underline underline-offset-4 hover:decoration-accent"
-              href="https://greyaliengames.com/blog/how-to-estimate-how-many-sales-a-steam-game-has-made"
+              to="/boxleiter-method"
             >
               Boxleiter
-            </a>
+            </Link>
             ; treat the output as an order-of-magnitude guide, not an audit.
           </p>
           <div className="grid grid-cols-2 gap-6 max-w-sm">
