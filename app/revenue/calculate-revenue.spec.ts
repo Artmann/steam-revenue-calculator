@@ -1,6 +1,10 @@
 import { describe, it, expect } from 'vitest'
 
-import { calculateRevenue, revenueBreakdown } from './calculate-revenue'
+import {
+  calculateRevenue,
+  estimateCopiesSold,
+  revenueBreakdown
+} from './calculate-revenue'
 
 describe('Calculate Revenue', () => {
   describe('calculateRevenue', () => {
@@ -13,6 +17,17 @@ describe('Calculate Revenue', () => {
       expect(calculateRevenue(500_000, 10)).toEqual(240_000_000)
     })
 
+  })
+
+  describe('estimateCopiesSold', () => {
+    it('multiplies the reviews by the multiplier for their tier.', () => {
+      expect(estimateCopiesSold(100)).toEqual(2_000)
+      expect(estimateCopiesSold(999)).toEqual(19_980)
+      expect(estimateCopiesSold(1_000)).toEqual(36_000)
+      expect(estimateCopiesSold(25_000)).toEqual(1_225_000)
+      expect(estimateCopiesSold(50_000)).toEqual(2_950_000)
+      expect(estimateCopiesSold(500_000)).toEqual(24_000_000)
+    })
   })
 
   describe('revenueBreakdown', () => {

@@ -26,7 +26,7 @@ import {
 import { launches } from '~/wishlists/launches'
 import { SalesChart } from '~/wishlists/sales-chart'
 
-const title = 'Steam Wishlist Calculator — How Many Sales Will Your Wishlists Bring?'
+const title = 'Steam Wishlist to Sales Calculator — How Many Sales Will Your Wishlists Bring?'
 const description = 'Estimate first-week, first-month and first-year sales and revenue from your Steam wishlists, based on published conversion data and real launch numbers.'
 const url = 'https://steam-revenue-calculator.com/wishlist-calculator'
 

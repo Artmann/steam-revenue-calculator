@@ -1,5 +1,6 @@
 import type { HeadersFunction, MetaFunction } from 'react-router'
 import type { ReactElement } from 'react'
+import { Link } from 'react-router'
 
 import { Page } from '~/components/page'
 
@@ -49,8 +50,13 @@ export default function AboutRoute(): ReactElement {
         <div className="md:col-span-8 md:col-start-5 space-y-6 text-lg leading-relaxed max-w-2xl">
           <p>
             Steam Revenue Calculator estimates how much any Steam game has
-            earned using the <em className="text-accent not-italic">Boxleiter</em>{' '}
-            method — review counts, multiplied by price, adjusted for Steam's
+            earned using the{' '}
+            <Link
+              className="text-accent underline underline-offset-4 hover:decoration-accent"
+              to="/boxleiter-method"
+            >
+              Boxleiter method
+            </Link> — review counts, multiplied by price, adjusted for Steam's
             cut, VAT, refunds, regional pricing, and sale discounts.
           </p>
           <p>

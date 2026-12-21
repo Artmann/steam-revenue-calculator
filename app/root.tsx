@@ -13,6 +13,7 @@ import tailwind from './tailwind.css?url'
 import fonts from './fonts.css?url'
 import styles from './global.css?url'
 import blogStyles from './blog.css?url'
+import { adScriptUrl } from './components/ad-unit'
 
 export const links: LinksFunction = () => [
   // Every page uses both upright Latin fonts above the fold, so fetch them
@@ -100,7 +101,7 @@ gtag('config', 'G-6XN7FH6J2P');`
         <script
           async
           crossOrigin="anonymous"
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7586045516328295"
+          src={adScriptUrl}
         />
       </head>
       <body>

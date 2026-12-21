@@ -113,7 +113,13 @@ export default function GamesRoute(): ReactElement {
           <p className="text-lg text-paper-muted max-w-xl">
             {formatNumber(totalCount)} titles, ranked
             by estimated gross revenue from the{' '}
-            <em className="text-accent not-italic">Boxleiter</em> method. Click
+            <Link
+              className="text-accent underline underline-offset-4 hover:decoration-accent"
+              to="/boxleiter-method"
+            >
+              Boxleiter method
+            </Link>
+            . Click
             a row for the full breakdown.
           </p>
         </header>

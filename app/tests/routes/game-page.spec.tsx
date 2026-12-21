@@ -2,10 +2,10 @@
 import { describe, it, expect, vi } from 'vitest'
 import { useLoaderData } from 'react-router'
 
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 
-import GameRoute from '~/routes/app.$id.$slug'
+import GameRoute, { meta } from '~/routes/app.$id.$slug'
 
 vi.mock('react-router', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-router')>()),
@@ -102,5 +102,54 @@ describe('GameRoute', () => {
 
     expect(screen.queryByRole('img')).not.toBeInTheDocument()
     expect(screen.queryByText('By')).not.toBeInTheDocument()
+  })
+})
+
+describe('GameRoute estimates', () => {
+  const rust = {
+    id: 1,
+    description: 'A game about rugs and pumpkins.',
+    developers: ['Facepunch Studios'],
+    metacritic: {},
+    name: 'Rust',
+    numberOfReviews: 5_000,
+    publishers: ['Facepunch Studios'],
+    price: 2000,
+    screenshot: null
+  }
+
+  it('shows the estimated copies sold and links to the method.', () => {
+    vi.mocked(useLoaderData).mockReturnValue({ game: rust, tags: [] } as never)
+
+    render(
+      <MemoryRouter>
+        <GameRoute />
+      </MemoryRouter>
+    )
+
+    expect(screen.getByTestId('copies-sold')).toHaveTextContent('~180K')
+    expect(screen.getByTestId('revenue-summary')).toHaveTextContent(
+      'sold about 180,000 copies and made $3,600,000.00 in gross revenue'
+    )
+    const summary = screen.getByTestId('revenue-summary').parentElement!
+
+    expect(
+      within(summary).getByRole('link', { name: 'Boxleiter method' })
+    ).toHaveAttribute('href', '/boxleiter-method')
+  })
+
+  it('answers how much the game made in its title and description.', () => {
+    const tags = meta({ loaderData: { game: rust, tags: [] } } as never) as {
+      title?: string
+      name?: string
+      content?: string
+    }[]
+
+    expect(tags.find((tag) => tag.title)?.title).toBe(
+      'How Much Did Rust Make? ~$3.6M Estimated Steam Revenue'
+    )
+    expect(tags.find((tag) => tag.name === 'description')?.content).toMatch(
+      /^Rust has sold an estimated 180K copies on Steam, for \$3\.6M in gross revenue and \$[\d.]+M net\. Based on 5,000 reviews at \$20\.00\.$/
+    )
   })
 })

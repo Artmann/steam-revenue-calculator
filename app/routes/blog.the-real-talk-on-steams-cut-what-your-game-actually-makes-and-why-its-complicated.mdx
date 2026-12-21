@@ -1,10 +1,30 @@
 export const headers = () => ({})
 
+export const meta = () => {
+  const title =
+    "How Much Does Steam Take? Steam's Cut Explained (30%, 25%, 20%)"
+  const description =
+    "Steam takes 30% of each sale, 25% on revenue between $10M and $50M, and 20% above $50M. Here's what's left after regional pricing, VAT and discounts."
+  const url =
+    'https://steam-revenue-calculator.com/blog/the-real-talk-on-steams-cut-what-your-game-actually-makes-and-why-its-complicated'
+
+  return [
+    { title },
+    { property: 'og:title', content: title },
+    { name: 'description', content: description },
+    { property: 'og:description', content: description },
+    { property: 'og:url', content: url },
+    { tagName: 'link', rel: 'canonical', href: url }
+  ]
+}
+
 # The Real Talk on Steam's Cut: What Your Game Actually Makes (And Why It's Complicated)
+
+Steam takes 30% of every sale. The cut drops to 25% on a game's revenue between $10 million and $50 million, and to 20% on everything above $50 million. That 30% is taken after regional pricing, VAT and discounts have already shrunk the price, so most developers keep 50–60% of their list price per copy.
 
 Every indie dev has heard it: "Steam takes 30%." Sell your game for $20, Steam keeps $6, you keep $14. It sounds simple, and if that were the whole story this would be a very short post. But the price on your store page and the money that lands in your bank account are two different numbers, and the gap between them is bigger than most people expect.
 
-Start with the part that works in your favor. Steam's cut isn't fixed at 30%. Once a game passes $10 million in sales, Steam's share drops to 25% for everything between $10 million and $50 million, and to 20% after that. Most of us will never get near those numbers, so for the rest of this post, assume 30%. It's still worth knowing the tiers exist, because they show that the cut is a business decision, not a law of nature.
+Start with the part that works in your favor: those revenue tiers. Steam's cut isn't fixed at 30%, but most of us will never get near $10 million in sales, so for the rest of this post, assume 30%. It's still worth knowing the tiers exist, because they show that the cut is a business decision, not a law of nature.
 
 The first thing that eats into that $20 is regional pricing. Your game doesn't cost $20 everywhere. Steam suggests lower prices for many countries, and players there expect them, so the same game might sell for around $4.50 in Argentina or $6 in Turkey. Steam still takes its 30% of whatever the player actually paid. A friend let me share the numbers from their $15 game: about 40% of their sales came from the US and EU at full price, 35% from mid-tier regions at roughly 60% of full price, and 25% from lower-tier regions at about 30%. That works out to an average of about $10.30 per sale, not $15, and about $7.20 after Steam's cut.
 
@@ -16,4 +36,4 @@ Here's how that plays out for a real game. "Dungeon Cats" (not its real name) la
 
 So what should you plan for? A reasonable rule of thumb is that you'll keep 50–60% of your list price per copy once everything is taken out, and 30–40% during heavy sales. If the sales bring in enough extra players, that lower share can still be the right call. And for all the talk about the 30%, Steam does give you something for it: a huge player base, community features, automatic updates, payment processing in dozens of regions, and fraud protection. The cut isn't going anywhere, but knowing how it stacks up with regional pricing, tax and discounts lets you plan with real numbers instead of the price on your store page.
 
-If you want to run these numbers for your own game, [the Steam Revenue Calculator](/) builds in regional pricing, tax, discounts and refunds, so you can see what a given price and review count might actually earn. And if you're still deciding on a price, our post on [what 112,000 Steam games taught us about pricing](/blog/what-112000-steam-games-taught-us-about-pricing-your-indie-game) shows how price relates to revenue for each genre.
+If you want to run these numbers for your own game, [the Steam Revenue Calculator](/) builds in regional pricing, tax, discounts and refunds, so you can see what a given price and review count might actually earn. It turns reviews into sales with [the Boxleiter method](/boxleiter-method), which is also how we estimate what [every game on Steam](/games) has made. And if you're still deciding on a price, our post on [what 112,000 Steam games taught us about pricing](/blog/what-112000-steam-games-taught-us-about-pricing-your-indie-game) shows how price relates to revenue for each genre.

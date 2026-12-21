@@ -60,7 +60,13 @@ export function Page({ children }: PageProps): ReactElement {
           <div className="max-w-md space-y-3">
             <div className="font-display text-xl leading-snug">
               An estimate of what Steam games earn — figures based on the{' '}
-              <em className="text-accent">Boxleiter</em> method, not audited
+              <Link
+                className="text-accent italic underline-offset-4 hover:underline"
+                to="/boxleiter-method"
+              >
+                Boxleiter
+              </Link>{' '}
+              method, not audited
               numbers.
             </div>
             <div className="text-sm text-paper-muted">
@@ -85,6 +91,12 @@ export function Page({ children }: PageProps): ReactElement {
               to="/tags"
             >
               Tags
+            </Link>
+            <Link
+              className="hover:text-paper"
+              to="/boxleiter-method"
+            >
+              Boxleiter method
             </Link>
             <Link
               className="hover:text-paper"
